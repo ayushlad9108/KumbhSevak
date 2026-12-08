@@ -1,0 +1,206 @@
+rules_version = '2';
+
+/**
+ * KumbhSevak — Firestore Security Rules
+ * Prototype rules — review and harden before production deployment.
+ */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Helper Functions ────────────────────────────────────────────────────
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return request.auth.uid == uid;
+    }
+
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isVolunteer() {
+      return getUserRole() == 'volunteer';
+    }
+
+    function isLeader() {
+      return getUserRole() == 'leader';
+    }
+
+    function isZonal() {
+      return getUserRole() == 'zonal';
+    }
+
+    function isLeaderOrZonal() {
+      return isLeader() || isZonal();
+    }
+
+    // ─── Users ───────────────────────────────────────────────────────────────
+
+    match /users/{userId} {
+      // Any authenticated user can read their own profile
+      allow read: if isAuthenticated() && (isOwner(userId) || isLeaderOrZonal());
+      // Only the user can write their own profile (except role — that must be done server-side)
+      allow create: if isAuthenticated() && isOwner(userId);
+      allow update: if isAuthenticated() && (isOwner(userId) || isLeaderOrZonal());
+      // Role changes only by zonal — enforce in Cloud Functions for production
+      allow delete: if false;
+    }
+
+    // ─── Volunteer Applications ───────────────────────────────────────────────
+
+    match /volunteerApplications/{appId} {
+      allow read: if isAuthenticated() && (
+        resource.data.uid == request.auth.uid ||
+        isLeaderOrZonal()
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && isLeaderOrZonal();
+      allow delete: if false;
+    }
+
+    // ─── Assignments ─────────────────────────────────────────────────────────
+
+    match /assignments/{assignmentId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isLeaderOrZonal();
+      allow update: if isAuthenticated() && isLeaderOrZonal();
+      allow delete: if isAuthenticated() && isZonal();
+    }
+
+    // ─── Shifts ──────────────────────────────────────────────────────────────
+
+    match /shifts/{shiftId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && isLeaderOrZonal();
+    }
+
+    // ─── Availability ─────────────────────────────────────────────────────────
+
+    match /availability/{availId} {
+      allow read: if isAuthenticated() && (
+        resource.data.volunteerUid == request.auth.uid ||
+        isLeaderOrZonal()
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && isLeaderOrZonal();
+      allow delete: if false;
+    }
+
+    // ─── Volunteer Locations ─────────────────────────────────────────────────
+
+    match /volunteerLocations/{uid} {
+      // Volunteers can only read/write their own location
+      allow read: if isAuthenticated() && (isOwner(uid) || isLeaderOrZonal());
+      allow write: if isAuthenticated() && isOwner(uid);
+      // Leaders/Zonal can update status
+      allow update: if isAuthenticated() && isLeaderOrZonal();
+    }
+
+    // ─── Attendance ───────────────────────────────────────────────────────────
+
+    match /attendance/{recordId} {
+      allow read: if isAuthenticated() && (
+        resource.data.volunteerUid == request.auth.uid ||
+        isLeaderOrZonal()
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && isLeaderOrZonal();
+      allow delete: if false;
+    }
+
+    // ─── Incidents ────────────────────────────────────────────────────────────
+
+    match /incidents/{incidentId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && isLeaderOrZonal();
+      allow delete: if false; // Never delete incident records
+    }
+
+    // ─── Lost & Found ─────────────────────────────────────────────────────────
+
+    match /lostAndFound/{caseId} {
+      // Only authenticated leaders/zonal can see full details
+      allow read: if isAuthenticated() && isLeaderOrZonal();
+      allow create: if isAuthenticated() && isLeaderOrZonal();
+      allow update: if isAuthenticated() && isLeaderOrZonal();
+      allow delete: if false;
+    }
+
+    // ─── Notifications ────────────────────────────────────────────────────────
+
+    match /notifications/{notifId} {
+      allow read: if isAuthenticated() && resource.data.recipientUid == request.auth.uid;
+      allow create: if isAuthenticated() && isLeaderOrZonal();
+      allow update: if isAuthenticated() && resource.data.recipientUid == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // ─── Training ─────────────────────────────────────────────────────────────
+
+    match /trainingModules/{moduleId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && isZonal();
+    }
+
+    match /trainingProgress/{progressId} {
+      allow read: if isAuthenticated() && (
+        resource.data.volunteerUid == request.auth.uid ||
+        isLeaderOrZonal()
+      );
+      allow write: if isAuthenticated() && (
+        request.resource.data.volunteerUid == request.auth.uid ||
+        isLeaderOrZonal()
+      );
+    }
+
+    // ─── Rewards ──────────────────────────────────────────────────────────────
+
+    match /rewards/{rewardId} {
+      allow read: if isAuthenticated() && (
+        resource.data.volunteerUid == request.auth.uid ||
+        isLeaderOrZonal()
+      );
+      // Rewards should only be created by server or leaders — not self-awarded
+      allow create: if isAuthenticated() && isLeaderOrZonal();
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // ─── Certificates ─────────────────────────────────────────────────────────
+
+    match /certificates/{certId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isLeaderOrZonal();
+      allow update: if isAuthenticated() && isZonal();
+      allow delete: if false;
+    }
+
+    // ─── Audit Logs ───────────────────────────────────────────────────────────
+
+    match /auditLogs/{logId} {
+      allow read: if isAuthenticated() && isZonal();
+      allow create: if isAuthenticated(); // Any auth user can write logs
+      allow update: if false; // Logs are immutable
+      allow delete: if false;
+    }
+
+    // ─── Groups ───────────────────────────────────────────────────────────────
+
+    match /groups/{groupId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && isZonal();
+    }
+
+    // ─── Zones ────────────────────────────────────────────────────────────────
+
+    match /zones/{zoneId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && isZonal();
+    }
+  }
+}

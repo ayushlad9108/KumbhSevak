@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "KumbhSevak",
+    "slug": "kumbhsevak",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "scheme": "kumbhsevak",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "gov.nashik.kumbhsevak"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "backgroundColor": "#F8F3E9"
+      },
+      "package": "gov.nashik.kumbhsevak"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-asset",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "KumbhSevak needs camera access to capture your selfie and scan QR codes."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "KumbhSevak uses your location to coordinate volunteer deployment during Kumbh Mela.",
+          "locationWhenInUsePermission": "KumbhSevak uses your location to coordinate volunteer deployment during Kumbh Mela."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "KumbhSevak needs photo library access to upload your identity documents."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "jsEngine": "jsc"
+  }
+}
