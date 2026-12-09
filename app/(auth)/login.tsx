@@ -1,45 +1,38 @@
 /**
  * KumbhSevak — Login Screen
- * Cultural, premium design. Mobile-first.
+ * Left: full-bleed sunrise image. Right: form with ghat header.
+ * Right panel is 420px fixed — no text gets cut.
  */
 
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  Alert,
-  Platform,
-  KeyboardAvoidingView,
-  Image,
+  View, Text, StyleSheet, TouchableOpacity, Alert, Platform,
+  KeyboardAvoidingView, ScrollView, Image, TextInput, ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { signIn } from '../../lib/firebase/auth';
-import { Input } from '../../components/ui/Input';
-import { Button } from '../../components/ui/Button';
-import { Colors, Typography, Spacing, BorderRadius } from '../../constants/Colors';
-import { APP_CONFIG } from '../../constants/Config';
+import { Colors, Typography, BorderRadius, Shadows } from '../../constants/Colors';
 import { DEMO_CREDENTIALS } from '../../constants/DemoData';
+
+const BG = require('../../assets/images/hero-sunrise.png');
+const GHAT = require('../../assets/images/hero-ghat.png');
 
 export default function LoginScreen() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [showPass, setShowPass] = useState(false);
+  const [focused, setFocused] = useState<'email' | 'password' | null>(null);
+  const [err, setErr] = useState<Record<string, string>>({});
 
-  function validate(): boolean {
-    const e: typeof errors = {};
+  function validate() {
+    const e: Record<string, string> = {};
     if (!email.trim()) e.email = 'Email is required';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = 'Enter a valid email';
     if (!password) e.password = 'Password is required';
-    else if (password.length < 6) e.password = 'Password must be at least 6 characters';
-    setErrors(e);
-    return Object.keys(e).length === 0;
+    setErr(e);
+    return !Object.keys(e).length;
   }
 
   async function handleLogin() {
@@ -47,227 +40,294 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       await signIn(email.trim().toLowerCase(), password);
-      // Navigation handled by AuthGuard in root layout
-    } catch (err: any) {
-      const msg = err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found'
-        ? 'Incorrect email or password. Please try again.'
-        : err.code === 'auth/too-many-requests'
-        ? 'Too many sign-in attempts. Please try again later.'
-        : 'Sign in failed. Check your connection and try again.';
+    } catch (e: any) {
+      const msg = e.code === 'auth/invalid-credential' || e.code === 'auth/user-not-found'
+        ? 'Incorrect email or password.' : 'Sign in failed. Please try again.';
       Alert.alert('Sign In Failed', msg);
-    } finally {
-      setLoading(false);
-    }
+    } finally { setLoading(false); }
   }
 
-  function fillDemo(role: keyof typeof DEMO_CREDENTIALS) {
-    const cred = DEMO_CREDENTIALS[role];
-    setEmail(cred.email);
-    setPassword(cred.password);
-    setErrors({});
+  function quick(role: keyof typeof DEMO_CREDENTIALS) {
+    setEmail(DEMO_CREDENTIALS[role].email);
+    setPassword(DEMO_CREDENTIALS[role].password);
+    setErr({});
   }
 
-  return (
-    <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.flex}>
-        <ScrollView
-          contentContainerStyle={styles.scroll}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Header */}
-          <View style={styles.header}>
-            <View style={styles.logoContainer}>
-              <Text style={styles.logoDevanagari}>कुं</Text>
+  // ── Web ───────────────────────────────────────────────────────────────────
+  if (Platform.OS === 'web') {
+    return (
+      <View style={w.root}>
+        {/* LEFT — sunrise image fills entirely */}
+        <View style={w.left}>
+          <Image source={BG} style={w.leftBg} resizeMode="cover" />
+          <View style={w.leftOverlay}>
+            <Text style={w.om}>ॐ</Text>
+            <View style={w.leftMid}>
+              <View style={w.brandCircle}><Text style={w.brandCircleText}>कुं</Text></View>
+              <Text style={w.brandDev}>॥ कुंभसेवक ॥</Text>
+              <Text style={w.brandEn}>KumbhSevak</Text>
+              <Text style={w.brandLine}>Together for a Safe &amp; Spiritual Kumbh</Text>
+              <View style={w.brandRule} />
+              <Text style={w.brandSeva}>सेवा • सुरक्षा • समर्पण</Text>
             </View>
-            <Text style={styles.appName}>{APP_CONFIG.appNameDevanagari}</Text>
-            <Text style={styles.appNameEn}>{APP_CONFIG.appName}</Text>
-            <Text style={styles.eventName}>{APP_CONFIG.eventName}</Text>
-            <Text style={styles.tagline}>Volunteer Management & Coordination Platform</Text>
+            <View style={w.badges}>
+              <Text style={w.badge}>🛡️ Safe Kumbh</Text>
+              <Text style={w.badge}>🏙️ Stronger Nashik</Text>
+              <Text style={w.badge}>🇮🇳 United India</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* RIGHT — fixed 420px, never cut */}
+        <View style={w.right}>
+          {/* Ghat image header */}
+          <View style={w.formTop}>
+            <Image source={GHAT} style={w.formTopBg} resizeMode="cover" />
+            <View style={w.formTopOverlay}>
+              <View style={w.formTopLogoRow}>
+                <View style={w.formTopCircle}><Text style={w.formTopCircleText}>कुं</Text></View>
+                <View>
+                  <Text style={w.formTopBrand}>कुंभसेवक</Text>
+                  <Text style={w.formTopBrandEn}>KUMBHSEVAK</Text>
+                  <Text style={w.formTopSub}>Nashik Kumbh Mela 2027</Text>
+                  <Text style={w.formTopDesc}>Volunteer Management &amp; Coordination Platform</Text>
+                </View>
+              </View>
+            </View>
           </View>
 
-          {/* Form Card */}
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>Sign In</Text>
-            <Text style={styles.cardSubtitle}>
-              {APP_CONFIG.organization}
-            </Text>
+          {/* Form */}
+          <ScrollView style={w.formScroll} contentContainerStyle={w.formContent} showsVerticalScrollIndicator={false}>
+            <Text style={w.title}>Sign In</Text>
 
-            <View style={styles.form}>
-              <Input
-                label="Email Address"
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-                placeholder="your.email@example.com"
-                error={errors.email}
-                required
-              />
-              <Input
-                label="Password"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry={!showPassword}
-                placeholder="Enter your password"
-                error={errors.password}
-                required
-                rightIcon={
-                  <Text style={styles.showHide}>{showPassword ? 'Hide' : 'Show'}</Text>
-                }
-                onRightIconPress={() => setShowPassword(v => !v)}
-              />
+            <Text style={w.lbl}>✉  Email Address</Text>
+            <TextInput
+              style={[w.inp, focused === 'email' && w.inpActive, err.email ? w.inpErr : undefined]}
+              value={email} onChangeText={setEmail}
+              onFocus={() => setFocused('email')} onBlur={() => setFocused(null)}
+              placeholder="your@email.com" placeholderTextColor="#B09880"
+              keyboardType="email-address" autoCapitalize="none"
+            />
+            {err.email ? <Text style={w.errTxt}>{err.email}</Text> : null}
 
-              <TouchableOpacity
-                onPress={() => router.push('/(auth)/forgot-password')}
-                style={styles.forgotLink}
-              >
-                <Text style={styles.forgotText}>Forgot Password?</Text>
+            <Text style={w.lbl}>🔒  Password</Text>
+            <View style={[w.inpRow, focused === 'password' && w.inpActive, err.password ? w.inpErr : undefined]}>
+              <TextInput
+                style={w.inpInner} value={password} onChangeText={setPassword}
+                onFocus={() => setFocused('password')} onBlur={() => setFocused(null)}
+                secureTextEntry={!showPass} placeholder="Enter your password"
+                placeholderTextColor="#B09880"
+              />
+              <TouchableOpacity onPress={() => setShowPass(v => !v)} style={{ padding: 4 }}>
+                <Text style={w.showHide}>{showPass ? 'Hide' : 'Show'}</Text>
               </TouchableOpacity>
-
-              <Button
-                label="Sign In"
-                onPress={handleLogin}
-                loading={loading}
-                fullWidth
-                size="lg"
-              />
             </View>
+            {err.password ? <Text style={w.errTxt}>{err.password}</Text> : null}
 
-            <TouchableOpacity onPress={() => router.push('/(auth)/register')} style={styles.registerLink}>
-              <Text style={styles.registerText}>
-                New volunteer? <Text style={styles.registerHighlight}>Register here</Text>
-              </Text>
+            <TouchableOpacity onPress={() => router.push('/(auth)/forgot-password')} style={w.forgotRow}>
+              <Text style={w.forgotTxt}>Forgot password?</Text>
             </TouchableOpacity>
-          </View>
 
-          {/* Demo Quick Login */}
-          <View style={styles.demoSection}>
-            <View style={styles.demoHeader}>
-              <View style={styles.demoDivider} />
-              <Text style={styles.demoLabel}>⚠️ DEMO ACCOUNTS</Text>
-              <View style={styles.demoDivider} />
-            </View>
-            <Text style={styles.demoSubtext}>Simulated data only — not production credentials</Text>
-            <View style={styles.demoButtons}>
-              <TouchableOpacity style={[styles.demoBtn, styles.demoBtnZonal]} onPress={() => fillDemo('zonal')}>
-                <Text style={styles.demoBtnIcon}>🏛️</Text>
-                <Text style={styles.demoBtnText}>Zonal Head</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.demoBtn, styles.demoBtnLeader]} onPress={() => fillDemo('leader1')}>
-                <Text style={styles.demoBtnIcon}>👥</Text>
-                <Text style={styles.demoBtnText}>Group Leader</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.demoBtn, styles.demoBtnVolunteer]} onPress={() => fillDemo('volunteer1')}>
-                <Text style={styles.demoBtnIcon}>🙏</Text>
-                <Text style={styles.demoBtnText}>Volunteer</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+            <TouchableOpacity style={w.btn} onPress={handleLogin} disabled={loading} activeOpacity={0.88}>
+              {loading ? <ActivityIndicator color="#FFF" /> : <Text style={w.btnTxt}>Sign In</Text>}
+            </TouchableOpacity>
 
-          {/* Footer */}
-          <Text style={styles.footer}>
-            {APP_CONFIG.appName} v1.0 • Prototype • Not for official use
-          </Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+            <TouchableOpacity onPress={() => router.push('/(auth)/register')} style={w.regRow}>
+              <Text style={w.regTxt}>New volunteer? <Text style={w.regLink}>Register here</Text></Text>
+            </TouchableOpacity>
+
+            <View style={w.divRow}>
+              <View style={w.divLine} /><Text style={w.divLbl}>Quick Login</Text><View style={w.divLine} />
+            </View>
+
+            <View style={w.quickRow}>
+              {(['zonal', 'leader1', 'volunteer1'] as const).map(r => (
+                <TouchableOpacity key={r} style={w.quickTile} onPress={() => quick(r)} activeOpacity={0.82}>
+                  <Text style={w.quickIcon}>{r === 'zonal' ? '🏛️' : r === 'leader1' ? '👥' : '🙏'}</Text>
+                  <Text style={w.quickLbl}>{r === 'zonal' ? 'Zonal Head' : r === 'leader1' ? 'Group Leader' : 'Volunteer'}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <Text style={w.footer}>KumbhSevak v1.0 · Nashik District Administration</Text>
+          </ScrollView>
+        </View>
+      </View>
+    );
+  }
+
+  // ── Mobile ────────────────────────────────────────────────────────────────
+  return (
+    <View style={m.root}>
+      <Image source={BG} style={m.bg} resizeMode="cover" />
+      <View style={m.overlay}>
+        <SafeAreaView style={{ flex: 1 }}>
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+            <ScrollView contentContainerStyle={m.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              <View style={m.logoSection}>
+                <View style={m.logoCircle}><Text style={m.logoTxt}>कुं</Text></View>
+                <Text style={m.brandDev}>कुंभसेवक</Text>
+                <Text style={m.brandEn}>KumbhSevak</Text>
+                <Text style={m.brandSub}>Nashik Kumbh Mela 2027</Text>
+              </View>
+              <View style={m.card}>
+                <Text style={m.cardTitle}>Sign In</Text>
+                <Text style={m.lbl}>Email Address</Text>
+                <TextInput style={[m.inp, focused === 'email' && m.inpActive]} value={email} onChangeText={setEmail}
+                  onFocus={() => setFocused('email')} onBlur={() => setFocused(null)}
+                  placeholder="your@email.com" placeholderTextColor="#B09880"
+                  keyboardType="email-address" autoCapitalize="none" />
+                <Text style={m.lbl}>Password</Text>
+                <View style={[m.inpRow, focused === 'password' && m.inpActive]}>
+                  <TextInput style={m.inpInner} value={password} onChangeText={setPassword}
+                    onFocus={() => setFocused('password')} onBlur={() => setFocused(null)}
+                    secureTextEntry={!showPass} placeholder="Enter password" placeholderTextColor="#B09880" />
+                  <TouchableOpacity onPress={() => setShowPass(v => !v)}>
+                    <Text style={m.showHide}>{showPass ? 'Hide' : 'Show'}</Text>
+                  </TouchableOpacity>
+                </View>
+                <TouchableOpacity style={m.btn} onPress={handleLogin} disabled={loading} activeOpacity={0.88}>
+                  {loading ? <ActivityIndicator color="#FFF" /> : <Text style={m.btnTxt}>Sign In</Text>}
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => router.push('/(auth)/register')} style={{ marginTop: 12, alignItems: 'center' }}>
+                  <Text style={{ color: Colors.textMuted, fontSize: 13 }}>
+                    New volunteer? <Text style={{ color: Colors.primary, fontWeight: Typography.fontWeightBold }}>Register</Text>
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              <View style={m.quickRow}>
+                {(['zonal', 'leader1', 'volunteer1'] as const).map(r => (
+                  <TouchableOpacity key={r} style={m.quickTile} onPress={() => quick(r)}>
+                    <Text style={m.quickIcon}>{r === 'zonal' ? '🏛️' : r === 'leader1' ? '👥' : '🙏'}</Text>
+                    <Text style={m.quickLbl}>{r === 'zonal' ? 'Zonal' : r === 'leader1' ? 'Leader' : 'Volunteer'}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
+      </View>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: Colors.background },
-  flex: { flex: 1 },
-  scroll: { flexGrow: 1, padding: Spacing.xl, paddingTop: Spacing['3xl'] },
+const w = StyleSheet.create({
+  root: { flex: 1, flexDirection: 'row', height: '100vh' as any, overflow: 'hidden' as any, backgroundColor: '#FDF6EC' },
 
-  header: { alignItems: 'center', marginBottom: Spacing['3xl'] },
-  logoContainer: {
-    width: 72,
-    height: 72,
-    borderRadius: 20,
-    backgroundColor: Colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.md,
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 8,
+  // Left panel
+  left: { flex: 1, position: 'relative' as any, overflow: 'hidden' as any },
+  leftBg: { position: 'absolute' as any, top: 0, left: 0, width: '100%' as any, height: '100%' as any },
+  leftOverlay: {
+    flex: 1, backgroundColor: 'rgba(55,5,0,0.4)',
+    padding: 40, justifyContent: 'space-between', alignItems: 'center',
   },
-  logoDevanagari: {
-    fontSize: 36,
-    fontWeight: Typography.fontWeightBold,
-    color: Colors.accent,
+  om: { fontSize: 26, color: 'rgba(255,210,70,0.6)', letterSpacing: 6, textAlign: 'center' as const, marginTop: 10 },
+  leftMid: { alignItems: 'center', gap: 8 },
+  brandCircle: {
+    width: 80, height: 80, borderRadius: 40,
+    backgroundColor: 'rgba(139,37,0,0.88)',
+    borderWidth: 2.5, borderColor: Colors.accentLight,
+    alignItems: 'center', justifyContent: 'center',
+    marginBottom: 6, ...Shadows.md,
   },
-  appName: {
-    fontSize: Typography.fontSize3XL,
-    fontWeight: Typography.fontWeightBold,
-    color: Colors.primary,
-    letterSpacing: 0.5,
-  },
-  appNameEn: {
-    fontSize: Typography.fontSizeMD,
-    fontWeight: Typography.fontWeightMedium,
-    color: Colors.textSecondary,
-    letterSpacing: 2,
-    marginTop: 2,
-  },
-  eventName: {
-    fontSize: Typography.fontSizeSM,
-    color: Colors.secondary,
-    fontWeight: Typography.fontWeightSemibold,
-    marginTop: Spacing.xs,
-  },
-  tagline: {
-    fontSize: Typography.fontSizeXS,
-    color: Colors.textMuted,
-    marginTop: 4,
+  brandCircleText: { fontSize: 30, fontWeight: Typography.fontWeightBold, color: Colors.accentLight },
+  brandDev: { fontSize: 26, fontWeight: Typography.fontWeightBold, color: '#FFF', letterSpacing: 1 },
+  brandEn: { fontSize: 12, color: 'rgba(255,255,255,0.65)', letterSpacing: 3, textTransform: 'uppercase' as const },
+  brandLine: { fontSize: 13, color: Colors.accentLight, textAlign: 'center' as const, paddingHorizontal: 20 },
+  brandRule: { width: 60, height: 1, backgroundColor: 'rgba(201,162,39,0.4)', marginVertical: 2 },
+  brandSeva: { fontSize: 12, color: 'rgba(255,255,255,0.6)', letterSpacing: 2 },
+  badges: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' as const, justifyContent: 'center' },
+  badge: {
+    fontSize: 11, color: 'rgba(255,255,255,0.65)',
+    backgroundColor: 'rgba(0,0,0,0.25)',
+    paddingVertical: 5, paddingHorizontal: 12, borderRadius: 20,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)',
   },
 
-  card: {
-    backgroundColor: Colors.surface,
-    borderRadius: BorderRadius.xl,
-    padding: Spacing['2xl'],
-    shadowColor: '#1C1008',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 16,
-    elevation: 6,
-    marginBottom: Spacing['2xl'],
+  // Right panel — fixed width so text never gets cut
+  right: { width: 420, flexShrink: 0, backgroundColor: '#FDF6EC', flexDirection: 'column' as const },
+  formTop: { height: 170, position: 'relative' as any, flexShrink: 0 },
+  formTopBg: { position: 'absolute' as any, top: 0, left: 0, width: '100%' as any, height: '100%' as any },
+  formTopOverlay: { flex: 1, backgroundColor: 'rgba(55,5,0,0.65)', padding: 20, justifyContent: 'flex-end' },
+  formTopLogoRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  formTopCircle: {
+    width: 46, height: 46, borderRadius: 23,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderWidth: 2, borderColor: Colors.accentLight,
+    alignItems: 'center', justifyContent: 'center',
   },
-  cardTitle: {
-    fontSize: Typography.fontSize2XL,
-    fontWeight: Typography.fontWeightBold,
-    color: Colors.textPrimary,
-    marginBottom: 4,
-  },
-  cardSubtitle: {
-    fontSize: Typography.fontSizeSM,
-    color: Colors.textMuted,
-    marginBottom: Spacing.xl,
-  },
-  form: { gap: Spacing.md },
-  showHide: { color: Colors.primary, fontSize: Typography.fontSizeSM, fontWeight: Typography.fontWeightMedium },
-  forgotLink: { alignSelf: 'flex-end', marginTop: -Spacing.sm },
-  forgotText: { color: Colors.secondary, fontSize: Typography.fontSizeSM },
-  registerLink: { marginTop: Spacing.xl, alignItems: 'center' },
-  registerText: { fontSize: Typography.fontSizeSM, color: Colors.textMuted },
-  registerHighlight: { color: Colors.primary, fontWeight: Typography.fontWeightSemibold },
+  formTopCircleText: { fontSize: 17, fontWeight: Typography.fontWeightBold, color: Colors.accentLight },
+  formTopBrand: { fontSize: 18, fontWeight: Typography.fontWeightBold, color: '#FFF', letterSpacing: 0.5 },
+  formTopBrandEn: { fontSize: 9, color: 'rgba(255,255,255,0.55)', letterSpacing: 2 },
+  formTopSub: { fontSize: 11, color: Colors.accentLight, fontWeight: Typography.fontWeightSemibold },
+  formTopDesc: { fontSize: 10, color: 'rgba(255,255,255,0.4)' },
 
-  demoSection: { marginBottom: Spacing['2xl'] },
-  demoHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
-  demoDivider: { flex: 1, height: 1, backgroundColor: Colors.border },
-  demoLabel: { fontSize: Typography.fontSizeXS, color: Colors.textMuted, fontWeight: Typography.fontWeightSemibold },
-  demoSubtext: { textAlign: 'center', fontSize: Typography.fontSizeXS, color: Colors.textMuted, marginBottom: Spacing.md },
-  demoButtons: { flexDirection: 'row', gap: Spacing.sm },
-  demoBtn: { flex: 1, alignItems: 'center', paddingVertical: Spacing.md, borderRadius: BorderRadius.md, gap: 4 },
-  demoBtnZonal: { backgroundColor: '#FBE9E0' },
-  demoBtnLeader: { backgroundColor: '#EDE7F6' },
-  demoBtnVolunteer: { backgroundColor: '#E3F2FD' },
-  demoBtnIcon: { fontSize: 20 },
-  demoBtnText: { fontSize: Typography.fontSizeXS, fontWeight: Typography.fontWeightSemibold, color: Colors.textSecondary, textAlign: 'center' },
+  formScroll: { flex: 1 },
+  formContent: { paddingHorizontal: 28, paddingTop: 24, paddingBottom: 28 },
+  title: { fontSize: 24, fontWeight: Typography.fontWeightBold, color: Colors.textPrimary, marginBottom: 20 },
 
-  footer: { textAlign: 'center', fontSize: 11, color: Colors.textMuted, marginBottom: Spacing.xl },
+  lbl: { fontSize: 13, fontWeight: Typography.fontWeightMedium, color: Colors.textSecondary, marginBottom: 7 },
+  inp: {
+    backgroundColor: '#FFF', borderWidth: 1.5, borderColor: '#E0D0BC',
+    borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12,
+    fontSize: 15, color: Colors.textPrimary, marginBottom: 16,
+    outlineStyle: 'none' as any,
+  },
+  inpRow: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: '#FFF', borderWidth: 1.5, borderColor: '#E0D0BC',
+    borderRadius: 10, paddingHorizontal: 14, marginBottom: 4,
+  },
+  inpInner: { flex: 1, paddingVertical: 12, fontSize: 15, color: Colors.textPrimary, outlineStyle: 'none' as any },
+  inpActive: { borderColor: Colors.primary },
+  inpErr: { borderColor: Colors.error },
+  errTxt: { fontSize: 11, color: Colors.error, marginBottom: 10 },
+  showHide: { fontSize: 13, color: Colors.primary, fontWeight: Typography.fontWeightMedium },
+  forgotRow: { alignSelf: 'flex-end' as const, marginBottom: 18, marginTop: 8 },
+  forgotTxt: { fontSize: 13, color: Colors.secondary },
+  btn: { backgroundColor: Colors.primary, paddingVertical: 14, borderRadius: 10, alignItems: 'center', marginBottom: 12, ...Shadows.md },
+  btnTxt: { color: '#FFF', fontSize: 15, fontWeight: Typography.fontWeightBold, letterSpacing: 0.5 },
+  regRow: { alignItems: 'center', marginBottom: 22 },
+  regTxt: { fontSize: 13, color: Colors.textMuted },
+  regLink: { color: Colors.primary, fontWeight: Typography.fontWeightBold },
+  divRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
+  divLine: { flex: 1, height: 1, backgroundColor: '#E0D0BC' },
+  divLbl: { fontSize: 11, color: Colors.textMuted },
+  quickRow: { flexDirection: 'row', gap: 8, marginBottom: 20 },
+  quickTile: {
+    flex: 1, alignItems: 'center', paddingVertical: 12,
+    backgroundColor: '#FFF', borderRadius: 10,
+    borderWidth: 1, borderColor: '#E8D8C4', gap: 5,
+    ...Shadows.sm,
+  },
+  quickIcon: { fontSize: 22 },
+  quickLbl: { fontSize: 10, color: Colors.textSecondary, fontWeight: Typography.fontWeightMedium, textAlign: 'center' as const },
+  footer: { textAlign: 'center' as const, fontSize: 10, color: Colors.textMuted },
+});
+
+const m = StyleSheet.create({
+  root: { flex: 1, backgroundColor: '#000' },
+  bg: { position: 'absolute' as any, top: 0, left: 0, width: '100%' as any, height: '100%' as any },
+  overlay: { flex: 1, backgroundColor: 'rgba(50,5,0,0.48)' },
+  scroll: { flexGrow: 1, padding: 24, paddingTop: 50 },
+  logoSection: { alignItems: 'center', marginBottom: 28, gap: 4 },
+  logoCircle: { width: 70, height: 70, borderRadius: 35, backgroundColor: Colors.primary, borderWidth: 2.5, borderColor: Colors.accentLight, alignItems: 'center', justifyContent: 'center', marginBottom: 8, ...Shadows.md },
+  logoTxt: { fontSize: 26, fontWeight: Typography.fontWeightBold, color: Colors.accentLight },
+  brandDev: { fontSize: 28, fontWeight: Typography.fontWeightBold, color: '#FFF', letterSpacing: 2 },
+  brandEn: { fontSize: 12, color: 'rgba(255,255,255,0.65)', letterSpacing: 3 },
+  brandSub: { fontSize: 11, color: Colors.accentLight },
+  card: { backgroundColor: 'rgba(253,246,236,0.97)', borderRadius: 20, padding: 24, marginBottom: 16, ...Shadows.lg },
+  cardTitle: { fontSize: 22, fontWeight: Typography.fontWeightBold, color: Colors.textPrimary, marginBottom: 18 },
+  lbl: { fontSize: 13, fontWeight: Typography.fontWeightMedium, color: Colors.textSecondary, marginBottom: 6 },
+  inp: { backgroundColor: '#FFF', borderWidth: 1.5, borderColor: '#E0D0BC', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: Colors.textPrimary, marginBottom: 14 },
+  inpRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF', borderWidth: 1.5, borderColor: '#E0D0BC', borderRadius: 10, paddingHorizontal: 14, marginBottom: 8 },
+  inpInner: { flex: 1, paddingVertical: 12, fontSize: 15, color: Colors.textPrimary },
+  inpActive: { borderColor: Colors.primary },
+  showHide: { color: Colors.primary, fontSize: 13, fontWeight: Typography.fontWeightMedium },
+  btn: { backgroundColor: Colors.primary, paddingVertical: 14, borderRadius: 10, alignItems: 'center', marginTop: 6, ...Shadows.md },
+  btnTxt: { color: '#FFF', fontSize: 16, fontWeight: Typography.fontWeightBold },
+  quickRow: { flexDirection: 'row', gap: 10 },
+  quickTile: { flex: 1, alignItems: 'center', backgroundColor: 'rgba(253,246,236,0.9)', borderRadius: 12, paddingVertical: 14, gap: 4 },
+  quickIcon: { fontSize: 22 },
+  quickLbl: { fontSize: 11, color: Colors.textSecondary, fontWeight: Typography.fontWeightMedium },
 });

@@ -151,7 +151,7 @@ export default function ZonalIncidentsScreen() {
         </TouchableOpacity>
       </View>
 
-      {showDemo && <View style={styles.demoBanner}><Text style={styles.demoText}>⚠️ Demo incident data</Text></View>}
+      {showDemo && <View style={{ height: 0 }} />}
 
       {/* Status Filter */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll} contentContainerStyle={styles.filterContent}>

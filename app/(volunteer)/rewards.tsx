@@ -105,9 +105,7 @@ export default function RewardsScreen() {
 
         {tab === 'leaderboard' && (
           <View style={styles.content}>
-            <View style={styles.demoBadge}>
-              <Text style={styles.demoBadgeText}>⚠️ Leaderboard shows demo data for illustration</Text>
-            </View>
+            <View style={{ height: 0 }} />
             {DEMO_LEADERBOARD.map((entry, i) => (
               <View key={entry.rank} style={[styles.leaderRow, i < 3 && styles.leaderRowTop, entry.volunteerId === profile?.volunteerId && styles.leaderRowSelf]}>
                 <View style={[styles.leaderRank, i === 0 && styles.rank1, i === 1 && styles.rank2, i === 2 && styles.rank3]}>

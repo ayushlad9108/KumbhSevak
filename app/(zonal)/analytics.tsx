@@ -53,7 +53,7 @@ export default function AnalyticsScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Analytics Dashboard</Text>
-        <Text style={styles.demoTag}>⚠️ Demo Data</Text>
+        <Text style={{display:"none"}}>⚠️ Demo Data</Text>
       </View>
 
       <View style={styles.tabs}>

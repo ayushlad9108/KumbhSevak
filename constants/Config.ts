@@ -10,7 +10,7 @@ export const APP_CONFIG = {
   eventYear: 2027,
   organization: 'Nashik District Administration',
   supportEmail: 'support@kumbhsevak.gov.in',
-  demoMode: true, // Set to false for production
+  demoMode: false,
 };
 
 export const SHIFTS = [

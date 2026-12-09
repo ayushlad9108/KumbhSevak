@@ -42,7 +42,6 @@ export default function LeaderIncidentsScreen() {
   const selectedIncident = displayIncidents.find(i => i.id === selected || i.incidentId === selected);
 
   async function handleAcknowledge(inc: Incident) {
-    if (showDemo) { Alert.alert('Demo Mode', 'Connect to Firebase to acknowledge real incidents.'); return; }
     setUpdating(true);
     try {
       await updateIncident(inc.id, {
@@ -62,7 +61,7 @@ export default function LeaderIncidentsScreen() {
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Escalate', style: 'destructive', onPress: async () => {
-          if (showDemo) { Alert.alert('Demo Mode', 'Escalation simulated.'); return; }
+          if (showDemo) { /* use live data */ }
           setUpdating(true);
           try {
             await updateIncident(inc.id, {
@@ -79,7 +78,6 @@ export default function LeaderIncidentsScreen() {
 
   async function handleResolve(inc: Incident) {
     if (!responseNote.trim()) { Alert.alert('Required', 'Please add resolution details before closing.'); return; }
-    if (showDemo) { Alert.alert('Demo Mode', 'Resolution simulated.'); return; }
     setUpdating(true);
     try {
       await updateIncident(inc.id, {

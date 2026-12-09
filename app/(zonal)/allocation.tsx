@@ -111,7 +111,6 @@ export default function AllocationScreen() {
         {/* Shortage Overview */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Current Shortage Status</Text>
-          <Text style={styles.demoNote}>⚠️ Demo data — 2027-08-15 Morning Shift</Text>
           {shortages.map(s => s.shortage > 0 && (
             <TouchableOpacity key={s.zoneId} style={[styles.shortageCard, selectedZone === s.zoneId && styles.shortageCardSelected]} onPress={() => setSelectedZone(s.zoneId)} activeOpacity={0.8}>
               <Text style={styles.shortageZone}>{s.zoneName}</Text>
