@@ -15,7 +15,7 @@ import { signIn } from '../../lib/firebase/auth';
 import { Colors, Typography, BorderRadius, Shadows } from '../../constants/Colors';
 import { DEMO_CREDENTIALS } from '../../constants/DemoData';
 
-const BG = require('../../assets/images/hero-sunrise.png');
+const BG = require('../../assets/images/hero-login.png');
 const GHAT = require('../../assets/images/hero-ghat.png');
 
 export default function LoginScreen() {
@@ -218,30 +218,33 @@ const w = StyleSheet.create({
   left: { flex: 1, position: 'relative' as any, overflow: 'hidden' as any },
   leftBg: { position: 'absolute' as any, top: 0, left: 0, width: '100%' as any, height: '100%' as any },
   leftOverlay: {
-    flex: 1, backgroundColor: 'rgba(55,5,0,0.4)',
+    flex: 1, backgroundColor: 'rgba(80,10,0,0.25)',
     padding: 40, justifyContent: 'space-between', alignItems: 'center',
   },
-  om: { fontSize: 26, color: 'rgba(255,210,70,0.6)', letterSpacing: 6, textAlign: 'center' as const, marginTop: 10 },
+  om: { fontSize: 26, color: 'rgba(139,37,0,0.75)', letterSpacing: 6, textAlign: 'center' as const, marginTop: 10 },
   leftMid: { alignItems: 'center', gap: 8 },
   brandCircle: {
     width: 80, height: 80, borderRadius: 40,
-    backgroundColor: 'rgba(139,37,0,0.88)',
-    borderWidth: 2.5, borderColor: Colors.accentLight,
+    backgroundColor: 'rgba(139,37,0,0.92)',
+    borderWidth: 2.5, borderColor: '#FFF',
     alignItems: 'center', justifyContent: 'center',
     marginBottom: 6, ...Shadows.md,
   },
-  brandCircleText: { fontSize: 30, fontWeight: Typography.fontWeightBold, color: Colors.accentLight },
-  brandDev: { fontSize: 26, fontWeight: Typography.fontWeightBold, color: '#FFF', letterSpacing: 1 },
-  brandEn: { fontSize: 12, color: 'rgba(255,255,255,0.65)', letterSpacing: 3, textTransform: 'uppercase' as const },
-  brandLine: { fontSize: 13, color: Colors.accentLight, textAlign: 'center' as const, paddingHorizontal: 20 },
-  brandRule: { width: 60, height: 1, backgroundColor: 'rgba(201,162,39,0.4)', marginVertical: 2 },
-  brandSeva: { fontSize: 12, color: 'rgba(255,255,255,0.6)', letterSpacing: 2 },
+  brandCircleText: { fontSize: 30, fontWeight: Typography.fontWeightBold, color: '#FFF' },
+  brandDev: { fontSize: 26, fontWeight: Typography.fontWeightBold, color: Colors.primary, letterSpacing: 1,
+    textShadowColor: 'rgba(255,255,255,0.8)' as any, textShadowOffset: { width: 0, height: 1 } as any, textShadowRadius: 4 as any,
+  },
+  brandEn: { fontSize: 12, color: Colors.primaryDark, letterSpacing: 3, textTransform: 'uppercase' as const },
+  brandLine: { fontSize: 13, color: Colors.primary, textAlign: 'center' as const, paddingHorizontal: 20, fontWeight: Typography.fontWeightMedium },
+  brandRule: { width: 60, height: 1, backgroundColor: Colors.accent, marginVertical: 2 },
+  brandSeva: { fontSize: 12, color: Colors.primaryDark, letterSpacing: 2 },
   badges: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' as const, justifyContent: 'center' },
   badge: {
-    fontSize: 11, color: 'rgba(255,255,255,0.65)',
-    backgroundColor: 'rgba(0,0,0,0.25)',
+    fontSize: 11, color: Colors.primary,
+    backgroundColor: 'rgba(255,255,255,0.75)',
     paddingVertical: 5, paddingHorizontal: 12, borderRadius: 20,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)',
+    borderWidth: 1, borderColor: 'rgba(139,37,0,0.25)',
+    fontWeight: Typography.fontWeightMedium,
   },
 
   // Right panel — fixed width so text never gets cut
@@ -308,7 +311,7 @@ const w = StyleSheet.create({
 const m = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000' },
   bg: { position: 'absolute' as any, top: 0, left: 0, width: '100%' as any, height: '100%' as any },
-  overlay: { flex: 1, backgroundColor: 'rgba(50,5,0,0.48)' },
+  overlay: { flex: 1, backgroundColor: 'rgba(139,37,0,0.35)' },
   scroll: { flexGrow: 1, padding: 24, paddingTop: 50 },
   logoSection: { alignItems: 'center', marginBottom: 28, gap: 4 },
   logoCircle: { width: 70, height: 70, borderRadius: 35, backgroundColor: Colors.primary, borderWidth: 2.5, borderColor: Colors.accentLight, alignItems: 'center', justifyContent: 'center', marginBottom: 8, ...Shadows.md },

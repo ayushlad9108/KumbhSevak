@@ -52,7 +52,10 @@
         {
           "photosPermission": "KumbhSevak needs photo library access to upload your identity documents."
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-splash-screen",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": false
