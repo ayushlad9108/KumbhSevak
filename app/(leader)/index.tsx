@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
   ImageBackground, Platform, Modal, TextInput, Alert, RefreshControl,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -21,10 +22,12 @@ import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Colors, Typography, Spacing, BorderRadius, Shadows } from '../../constants/Colors';
 import { ZONES, SHIFTS, ROLES_IN_ZONE, APP_CONFIG } from '../../constants/Config';
 import { DEMO_VOLUNTEERS, DEMO_INCIDENTS } from '../../constants/DemoData';
+import { useIsDesktop } from '../../hooks/useScreenSize';
 import type { Incident, ShiftId, VolunteerLocation } from '../../types';
 
 const HERO = require('../../assets/images/hero-collage.png');
-const SUNSET = require('../../assets/images/hero-sunset.png');
+const GOLDEN = require('../../assets/images/hero-login.png');
+const SUNSET = require('../../assets/images/hero-login.png');  // Golden sunrise
 
 const DEMO_LOCS: VolunteerLocation[] = DEMO_VOLUNTEERS.slice(0, 10).map(v => ({
   uid: `demo_${v.name.toLowerCase().replace(/\s/g, '_')}`,
@@ -38,6 +41,7 @@ type Modal_ = 'announce' | 'assign' | null;
 export default function LeaderDashboard() {
   const router = useRouter();
   const { user, profile } = useAuthState();
+  const isDesktop = useIsDesktop();
   const [modal, setModal] = useState<Modal_>(null);
   const [liveIncidents, setLiveIncidents] = useState<Incident[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -131,7 +135,10 @@ export default function LeaderDashboard() {
       {/* Top bar */}
       <View style={s.topBar}>
         <View style={s.topLeft}>
-          <View style={s.topLogo}><Text style={s.topLogoText}>कुं</Text></View>
+          <View style={s.topLogoOuter}>
+            <Image source={GOLDEN} style={s.topLogoImg} resizeMode="cover"/>
+            <View style={s.topLogoMask}><Text style={s.topLogoText}>कुं</Text></View>
+          </View>
           <View>
             <Text style={s.topTitle}>Group Leader Portal</Text>
             <Text style={s.topSub}>Nashik Kumbh Mela 2027</Text>
@@ -205,10 +212,10 @@ export default function LeaderDashboard() {
             </View>
           </View>
 
-          {/* Map + Team side by side on web */}
-          <View style={Platform.OS === 'web' ? s.rowWeb : s.rowMobile}>
+          {/* Map + Team side by side on desktop only */}
+          <View style={isDesktop ? s.rowWeb : s.rowMobile}>
             {/* Live Map */}
-            <View style={[s.card, Platform.OS === 'web' ? s.flex15 : undefined]}>
+            <View style={[s.card, isDesktop && s.flex15]}>
               <View style={s.cardHeader}>
                 <Text style={s.cardTitle}>📍 Team Map</Text>
                 <View style={s.liveChip}><View style={s.liveDot} /><Text style={s.liveText}>Live</Text></View>
@@ -220,7 +227,7 @@ export default function LeaderDashboard() {
             </View>
 
             {/* Team Members */}
-            <View style={[s.card, Platform.OS === 'web' ? s.flex1 : undefined]}>
+            <View style={[s.card, isDesktop && s.flex1]}>
               <View style={s.cardHeader}>
                 <Text style={s.cardTitle}>👥 Team Members</Text>
                 <TouchableOpacity onPress={() => router.push('/(leader)/team')}><Text style={s.viewAll}>View All →</Text></TouchableOpacity>
@@ -232,8 +239,8 @@ export default function LeaderDashboard() {
                     <View style={[s.memberDot, v.status === 'on_duty' ? s.dotGreen : s.dotGrey]} />
                   </View>
                   <View style={s.memberInfo}>
-                    <Text style={s.memberName}>{v.name}</Text>
-                    <Text style={s.memberSkill}>{v.skills[0]}</Text>
+                    <Text style={s.memberName} numberOfLines={1}>{v.name}</Text>
+                    <Text style={s.memberSkill} numberOfLines={1}>{v.skills[0]}</Text>
                   </View>
                   <View style={s.memberActions}>
                     <StatusBadge status={v.status === 'on_duty' ? 'on_duty' : 'available'} size="sm" />
@@ -398,8 +405,10 @@ const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5EDE0' },
   topBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, backgroundColor: Colors.primary, gap: 10 },
   topLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  topLogo: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.15)', borderWidth: 1.5, borderColor: Colors.accentLight, alignItems: 'center', justifyContent: 'center' },
-  topLogoText: { fontSize: 13, fontWeight: Typography.fontWeightBold, color: Colors.accentLight },
+  topLogoOuter: { width: 36, height: 36, borderRadius: 18, overflow: 'hidden', borderWidth: 2, borderColor: Colors.accentLight, flexShrink: 0 },
+  topLogoImg: { position: 'absolute' as any, top: 0, left: 0, width: '100%' as any, height: '100%' as any },
+  topLogoMask: { flex: 1, backgroundColor: 'rgba(139,37,0,0.45)', alignItems: 'center', justifyContent: 'center' },
+  topLogoText: { fontSize: 13, fontWeight: Typography.fontWeightBold, color: '#FFF' },
   topTitle: { fontSize: 15, fontWeight: Typography.fontWeightBold, color: '#FFF' },
   topSub: { fontSize: 10, color: 'rgba(255,255,255,0.65)' },
   topRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -454,9 +463,9 @@ const s = StyleSheet.create({
   memberDot: { position: 'absolute', bottom: 0, right: 0, width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: '#FFF' },
   dotGreen: { backgroundColor: Colors.success },
   dotGrey: { backgroundColor: Colors.textMuted },
-  memberInfo: { flex: 1, gap: 1 },
-  memberName: { fontSize: 14, fontWeight: Typography.fontWeightSemibold, color: Colors.textPrimary },
-  memberSkill: { fontSize: 11, color: Colors.textMuted },
+  memberInfo: { flex: 1, gap: 1, minWidth: 0 },
+  memberName: { fontSize: 14, fontWeight: Typography.fontWeightSemibold, color: Colors.textPrimary, flexShrink: 1 },
+  memberSkill: { fontSize: 11, color: Colors.textMuted, flexShrink: 1 },
   memberActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   assignChip: { backgroundColor: '#FEF3E8', paddingVertical: 3, paddingHorizontal: 8, borderRadius: 8, borderWidth: 1, borderColor: Colors.border },
   assignChipText: { fontSize: 10, color: Colors.primary, fontWeight: Typography.fontWeightMedium },
@@ -493,3 +502,4 @@ const m = StyleSheet.create({
   confirmBtn: { paddingVertical: 10, paddingHorizontal: 20, borderRadius: 10, backgroundColor: Colors.primary },
   confirmBtnText: { fontSize: 14, color: '#FFF', fontWeight: Typography.fontWeightBold },
 });
+

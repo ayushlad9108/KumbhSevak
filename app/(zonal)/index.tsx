@@ -6,7 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
-  ImageBackground, Platform, RefreshControl,
+  ImageBackground, Platform, RefreshControl, Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -19,9 +19,10 @@ import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Colors, Typography, Spacing, BorderRadius, Shadows } from '../../constants/Colors';
 import { ZONES } from '../../constants/Config';
 import { DEMO_VOLUNTEERS, DEMO_INCIDENTS, DEMO_STAFFING } from '../../constants/DemoData';
+import { useIsDesktop } from '../../hooks/useScreenSize';
 import type { Incident, VolunteerLocation } from '../../types';
 
-const HERO = require('../../assets/images/hero-sunrise.png');
+const HERO = require('../../assets/images/hero-login.png');  // Golden sunrise over sacred ghats
 const SUNSET = require('../../assets/images/hero-sunset.png');
 
 const DEMO_LOCS: VolunteerLocation[] = DEMO_VOLUNTEERS.map(v => ({
@@ -34,6 +35,7 @@ const DEMO_LOCS: VolunteerLocation[] = DEMO_VOLUNTEERS.map(v => ({
 export default function ZonalCommandCenter() {
   const router = useRouter();
   const { user, profile } = useAuthState();
+  const isDesktop = useIsDesktop();
   const [liveLocations, setLiveLocations] = useState<VolunteerLocation[]>(DEMO_LOCS);
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [userCount, setUserCount] = useState({ total: 25, verified: 22 });
@@ -95,7 +97,10 @@ export default function ZonalCommandCenter() {
       {/* Command Top Bar */}
       <View style={s.commandBar}>
         <View style={s.commandBarLeft}>
-          <View style={s.commandLogo}><Text style={s.commandLogoText}>कुं</Text></View>
+          <View style={s.commandLogoOuter}>
+            <Image source={HERO} style={s.commandLogoImg} resizeMode="cover"/>
+            <View style={s.commandLogoMask}><Text style={s.commandLogoText}>कुं</Text></View>
+          </View>
           <View>
             <Text style={s.commandBarTitle}>Zonal Command Center</Text>
             <Text style={s.commandBarSub}>Nashik Kumbh Mela 2027</Text>
@@ -148,9 +153,9 @@ export default function ZonalCommandCenter() {
           </View>
 
           {/* Map + Zone Readiness */}
-          <View style={Platform.OS === 'web' ? s.rowWeb : s.rowMobile}>
+          <View style={isDesktop ? s.rowWeb : s.rowMobile}>
             {/* Live GIS Map */}
-            <View style={[s.card, s.cardDark, Platform.OS === 'web' ? s.flex2 : undefined]}>
+            <View style={[s.card, s.cardDark, isDesktop ? s.flex2 : undefined]}>
               <View style={s.cardHeader}>
                 <Text style={s.cardTitleLight}>🗺️ Live Command Map</Text>
                 <View style={s.liveChipSmall}><View style={s.liveDotSmall} /><Text style={s.liveTextSmall}>Live</Text></View>
@@ -190,7 +195,7 @@ export default function ZonalCommandCenter() {
             </View>
 
             {/* Right column */}
-            <View style={[Platform.OS === 'web' ? s.flex1 : undefined, { gap: 14 }]}>
+            <View style={[isDesktop ? s.flex1 : undefined, { gap: 14 }]}>
               {/* Zone Readiness */}
               <View style={[s.card, s.cardDark]}>
                 <Text style={s.cardTitleLight}>Zone Readiness</Text>
@@ -311,8 +316,10 @@ const s = StyleSheet.create({
 
   commandBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, backgroundColor: Colors.primary, borderBottomWidth: 1, borderBottomColor: Colors.primaryDark },
   commandBarLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  commandLogo: { width: 34, height: 34, borderRadius: 17, backgroundColor: Colors.primary, borderWidth: 1.5, borderColor: Colors.accentLight, alignItems: 'center', justifyContent: 'center' },
-  commandLogoText: { fontSize: 13, fontWeight: Typography.fontWeightBold, color: Colors.accentLight },
+  commandLogoOuter: { width: 36, height: 36, borderRadius: 18, overflow: 'hidden', borderWidth: 2, borderColor: Colors.accentLight, flexShrink: 0 },
+  commandLogoImg: { position: 'absolute' as any, top: 0, left: 0, width: '100%' as any, height: '100%' as any },
+  commandLogoMask: { flex: 1, backgroundColor: 'rgba(139,37,0,0.45)', alignItems: 'center', justifyContent: 'center' },
+  commandLogoText: { fontSize: 13, fontWeight: Typography.fontWeightBold, color: '#FFF' },
   commandBarTitle: { fontSize: 15, fontWeight: Typography.fontWeightBold, color: '#FFF' },
   commandBarSub: { fontSize: 10, color: 'rgba(255,255,255,0.65)' },
   commandBarRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -380,9 +387,9 @@ const s = StyleSheet.create({
   sosBadgeText: { fontSize: 11, color: '#FFF', fontWeight: Typography.fontWeightBold },
   incRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(204,26,26,0.06)', borderRadius: 8, overflow: 'hidden', gap: 8 },
   incStripe: { width: 3, alignSelf: 'stretch' },
-  incBody: { flex: 1, padding: 8, gap: 2 },
+  incBody: { flex: 1, padding: 8, gap: 2, minWidth: 0 },
   incId: { fontSize: 10, color: Colors.textMuted, fontWeight: Typography.fontWeightMedium },
-  incDesc: { fontSize: 12, color: Colors.textSecondary },
+  incDesc: { fontSize: 12, color: Colors.textSecondary, flexShrink: 1 },
   incSev: { paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6, marginRight: 8 },
   incSevText: { fontSize: 10, fontWeight: Typography.fontWeightBold },
   sosFeedAction: { fontSize: 11, color: Colors.emergency, textAlign: 'right' as const },
@@ -397,6 +404,8 @@ const s = StyleSheet.create({
   opsSectionTitle: { fontSize: 16, fontWeight: Typography.fontWeightBold, color: Colors.textPrimary, marginBottom: 12 },
   opsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
 });
+
+
 
 
 
