@@ -95,6 +95,10 @@ export default function SOSScreen() {
   }
 
   async function submitSOS() {
+    if (!user?.uid) {
+      if (typeof window !== 'undefined') window.alert('You must be signed in to submit an SOS report.');
+      return;
+    }
     setLoading(true);
     try {
       let lat: number | undefined;
@@ -147,8 +151,14 @@ export default function SOSScreen() {
       }
 
       setSubmitted(true);
-    } catch (e) {
-      Alert.alert('Error', 'Failed to submit emergency report. Please call your group leader directly.');
+    } catch (e: any) {
+      console.error('SOS error:', e);
+      const errMsg = `Failed to submit emergency report: ${e?.message ?? 'Unknown error'}. Please call your group leader directly.`;
+      if (typeof window !== 'undefined') {
+        window.alert(errMsg);
+      } else {
+        Alert.alert('Error', errMsg);
+      }
     } finally {
       setLoading(false);
     }

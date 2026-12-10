@@ -222,16 +222,26 @@ export default function RegisterScreen() {
         updatedAt: new Date().toISOString(),
       });
 
-      Alert.alert(
-        '✅ Registration Submitted',
-        `Your application has been submitted.\n\nFace match result: ${matchStatus === 'verified' ? '✓ Match confirmed' : matchStatus === 'low_confidence' ? '⚠️ Low confidence — manual review' : '📋 Pending review'}\n\nA verification officer will review your documents and confirm your identity. You will be notified once verified.`,
-        [{ text: 'Continue', onPress: () => router.replace('/(volunteer)') }]
-      );
+      // Web-compatible success notification
+      if (typeof window !== 'undefined') {
+        window.alert('✅ Registration Submitted!\n\nYour application has been submitted. A verification officer will review your documents.\n\nYou will be notified once verified.');
+        router.replace('/(volunteer)');
+      } else {
+        Alert.alert(
+          '✅ Registration Submitted',
+          'Your application has been submitted. A verification officer will review your documents and confirm your identity.',
+          [{ text: 'Continue', onPress: () => router.replace('/(volunteer)') }]
+        );
+      }
     } catch (err: any) {
       const msg = err.code === 'auth/email-already-in-use'
         ? 'An account with this email already exists.'
-        : 'Registration failed. Please try again.';
-      Alert.alert('Registration Failed', msg);
+        : `Registration failed: ${err.message ?? 'Please try again.'}`;
+      if (typeof window !== 'undefined') {
+        window.alert(msg);
+      } else {
+        Alert.alert('Registration Failed', msg);
+      }
     } finally {
       setLoading(false);
     }
